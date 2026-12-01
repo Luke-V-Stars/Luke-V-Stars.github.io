@@ -10,7 +10,7 @@ Claude Code reads it automatically at the start of each session, so decisions an
 - Files:
   - `index.html` — page content (nav, hero, about, skills, projects, contact, footer).
   - `styles.css` — all styling. Colors and fonts live in the `:root` variables at the top.
-  - `script.js` — the split-flap board (`data-flap`) and scroll-reveal (`class="reveal"`).
+  - `script.js` — the split-flap board (`data-flap`), scroll-reveal (`class="reveal"`), and the side nav progress.
   - `favicon.svg` — the "LV" browser-tab icon (not shown on the page itself).
 - Deploy = commit and push to `main`; GitHub Pages serves it.
 
@@ -24,10 +24,10 @@ Claude Code reads it automatically at the start of each session, so decisions an
   - Fog `#90a6a9` and Seafoam `#c7dbc4` — background glows, skill chips
 - **Dark theme** with soft blurred color blobs (`.backdrop`) in the background.
 - **Glass is used sparingly:** only the project cards have `class="glass"`. Luke found glass on the nav, About and Contact panels to be too much (2026-11-15). Don't add more without asking.
-- **Nav:** plain, no bar, no background, not sticky. Text "LV" logo on the left. Luke disliked the pill-shaped bar and the favicon shown in a circle.
+- **Nav:** a fixed rail on the left edge of the screen (Luke asked for this on 2026-12-01, replacing the top-right links). One dot per section (Home, About, Projects, Contact) joined by a thin line; as you scroll the line fills with butter, passed dots fill in, and the current dot grows with a soft ring. The fill reaches a dot when that section's top crosses 30% down the screen (`ACTIVE_LINE` in `script.js`). Still plain: no bar, no background. Wide screens (1280px+): names beside the dots and the "LV" logo at the top. Medium: dots only, the name pops out on hover. Phones: a slim rail of small dots in the left margin. Sizes live in the `--rail-*` variables; `body` gets `padding-left: var(--rail-space)` so content clears the rail. Luke disliked the pill-shaped bar and the favicon shown in a circle.
 - **Hero:** left-aligned split-flap board. Tiles are a soft teal (`--flap-tile: #3f5d64`, Sailor Blue blended with Fog) so they blend with the page; Luke rejected dark Driftwood tiles as too contrasting (2026-11-15). Row 1 is the name in butter letters; row 2 rotates "who I am" phrases in seafoam letters. Set through `data-flap="A|B|C"` in `index.html`; keep phrases to about 15 characters. The board always has exactly as many tiles as the current phrase (no blank padding tiles): tiles are added and removed by flipping, in the same left-to-right wave as the letters. A removed tile flips straight out (top half falls, bottom half folds up after it), with no spin to blank first; a new tile flips in blank (top swings up, bottom lands), then spins to its letter. Luke chose this over a width slide on 2026-11-23. Speed: `IN_OUT_MS` in `script.js` (same as `FLIP_MS` by default).
 - **Hero photo:** `.hero-photo` frame (portrait 4:5, rounded) loads `images/profile.jpg`. Until that file exists, a dashed "Your photo here" placeholder shows (the `<img>` removes itself on error). On screens 900px and wider it sits to the right of the board; below that it sits above the name. The photo is deliberately the dominant visual (Luke: "the person behind all of the work"): up to about 400px wide on desktop, about 320px on phones, with a butter outline offset behind it. Don't shrink it. `--max-width` was raised from 960px to 1120px to make room.
-- **Layout:** nav, hero, sections and footer share one left/right edge (`--max-width` 1120px, `--gutter`). Sections are separated by a hairline and `--section-space`. About is two columns (story left, skills right), stacking on phones.
+- **Layout:** hero, sections and footer share one left/right edge (`--max-width` 1120px, `--gutter`). Sections are separated by a hairline and `--section-space`. About is two columns (story left, skills right), stacking on phones.
 - **Headings:** Space Grotesk (Google Fonts). Body: system font.
 - **Motion:** split-flap on load; everything below uses `class="reveal"`. All motion is off under `prefers-reduced-motion`.
 
@@ -65,7 +65,7 @@ Ideas are ranked by impact relative to effort. Mark them `[x]` when done and not
 ### Medium (a little JS)
 - [x] (2026-11-15) **Scroll-reveal animations:** sections fade and slide in using `IntersectionObserver`.
 - [ ] **Typewriter tagline:** cycles through roles ("Tech enthusiast", "AI power user", "Team leader").
-- [ ] **Active nav highlight:** underline the section that's currently in view.
+- [x] (2026-12-01) **Active nav highlight:** done as the side nav rail (the current section's dot grows and the line fills with scroll progress).
 - [ ] **Theme toggle button:** sun and moon icons, choice saved in `localStorage`.
 
 ### Bigger / signature features (tie into the projects)
@@ -78,6 +78,8 @@ Ideas are ranked by impact relative to effort. Mark them `[x]` when done and not
 ## Discussion log
 
 Add newest entries at the top. Format: `YYYY-MM-DD — topic — decision / next step`.
+
+- **2026-12-01** — Moved the nav from the top right to a fixed rail on the left with scroll progress (Luke's request). Raised the hero's top padding (7rem desktop, 3.5rem phones) to replace the space the top nav used to take. Shrank the phone flap tiles about 5% (name 9.5vw, role 5.6vw) so "Tech Enthusiast" fits beside the rail at 320px. Verified in headless Chrome at 1440, 1280, 1279, 900, 390 and 320px: progress and active dot correct at each section, no horizontal scroll. Committed and pushed.
 
 - **2026-11-23** — Replaced the tile slide with flip in/out (straight out, same wave as the letters, per Luke). Checked at real speed (15, 13, 11, 13, 15 tiles, no errors, at 1280 and 390px) and frame by frame on a 10x slowed copy. Committed.
 - **2026-11-23** — Split-flap role row no longer pads shorter phrases with blank tiles ("AI Power User" had 2 extras, "Team Leader" 4). Tile count now follows each phrase, with tiles sliding in/out. Verified in headless Chrome at 1280 and 390px: 15 → 13 → 11 → 13 tiles, smooth resize, no layout jump, no errors. Committed and pushed.

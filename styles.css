@@ -4,7 +4,8 @@
   ============================================================
   This file controls how your page LOOKS (colors, fonts, spacing).
   index.html controls what your page SAYS (the content).
-  script.js runs the split-flap board and the scroll animations.
+  script.js runs the split-flap board, the scroll animations,
+  and the progress line in the side nav.
 
   Want to change your colors? Edit the values under ":root" below.
   Every color on the page comes from those few lines.
@@ -47,6 +48,13 @@
   --gutter:        1.5rem;    /* space at the left and right edges    */
   --section-space: 4.5rem;    /* space above and below each section   */
   --radius:        16px;      /* how round the card corners are       */
+
+  /* The side nav (left edge). Phones and wide screens change these near the bottom. */
+  --rail-space: 1.5rem;     /* extra room on the left so the page clears the nav */
+  --rail-x:     1.5rem;     /* how far the line sits from the left edge of the screen */
+  --rail-step:  2.75rem;    /* space between the dots */
+  --rail-dot:   10px;       /* dot size */
+  --rail-line:  rgba(190, 206, 200, 0.28);  /* the unfilled part of the line */
 }
 
 /* -------- BASE RESETS (leave these alone to start) -------- */
@@ -66,6 +74,7 @@ body {
   background-color: var(--color-bg);
   line-height: 1.7;
   overflow-x: hidden;
+  padding-left: var(--rail-space);   /* keeps the page clear of the side nav */
 }
 
 h1, h2, h3 {
@@ -104,8 +113,7 @@ a:focus-visible {
 }
 
 /* -------- PAGE WIDTH -------- */
-/* The nav, hero, sections and footer all share the same left and right edges */
-.navbar,
+/* The hero, sections and footer all share the same left and right edges */
 .hero,
 .section,
 .footer {
@@ -186,15 +194,32 @@ a:focus-visible {
   box-shadow: var(--glass-shadow);
 }
 
-/* -------- NAVIGATION -------- */
-.navbar {
+/* -------- SIDE NAVIGATION -------- */
+/* A rail fixed to the left edge of the screen: one dot per section,
+   joined by a thin line. As you scroll, script.js fills the line with
+   butter and lights up each dot once you reach its section.
+   No bar or background, so it stays as plain as the old top nav.
+
+   Medium screens: dots only (hover a dot to see its name).
+   Wide screens:   dots with names, plus the LV logo at the top.
+   Phones:         a slim rail of small dots in the left margin. */
+.side-nav {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 10;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-block: 1.75rem;
+  flex-direction: column;
+  justify-content: center;     /* dots sit in the middle of the screen */
 }
 
+/* Your initials, at the top of the rail (wide screens only) */
 .nav-logo {
+  display: none;
+  position: absolute;
+  top: 1.75rem;
+  left: calc(var(--rail-x) - 0.45rem);
   font-family: var(--font-heading);
   font-weight: 700;
   font-size: 1.35rem;
@@ -206,20 +231,112 @@ a:focus-visible {
   text-decoration: none;
 }
 
-.nav-links {
+.nav-rail {
+  position: relative;
+}
+
+/* The line runs from the first dot to the last dot */
+.nav-track {
+  position: absolute;
+  left: calc(var(--rail-x) - 1px);
+  top: calc(var(--rail-step) / 2);
+  bottom: calc(var(--rail-step) / 2);
+  width: 2px;
+  border-radius: 2px;
+  background-color: var(--rail-line);
+  overflow: hidden;
+}
+
+/* The butter fill: script.js sets --progress from 0 (top) to 1 (bottom) */
+.nav-fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-accent);
+  transform: scaleY(var(--progress, 0));
+  transform-origin: top;
+}
+
+.nav-steps {
+  list-style: none;
+}
+
+/* Each link covers its dot plus some space around it, so it's easy to tap */
+.nav-steps a {
+  position: relative;
   display: flex;
-  gap: 2.25rem;
+  align-items: center;
+  height: var(--rail-step);
+  padding-inline: calc(var(--rail-x) - var(--rail-dot) / 2);
+  color: var(--color-muted);
 }
 
-.nav-links a {
-  color: var(--color-text);
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-
-.nav-links a:hover {
-  color: var(--color-accent);
+.nav-steps a:hover {
   text-decoration: none;
+}
+
+/* The dots: hollow until you reach that section */
+.nav-dot {
+  position: relative;          /* sits on top of the line */
+  flex: none;
+  width: var(--rail-dot);
+  height: var(--rail-dot);
+  border: 2px solid var(--fog);
+  border-radius: 50%;
+  background-color: var(--color-bg);
+  transition: background-color 0.25s ease, border-color 0.25s ease,
+              transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.nav-steps a:hover .nav-dot {
+  border-color: var(--color-accent);
+}
+
+/* Sections you've scrolled past, and the one you're in, fill with butter */
+.nav-steps a.is-passed .nav-dot,
+.nav-steps a.is-active .nav-dot {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* The section you're in right now gets a bigger dot with a soft ring */
+.nav-steps a.is-active .nav-dot {
+  transform: scale(1.35);
+  box-shadow: 0 0 0 4px rgba(248, 224, 177, 0.18);
+}
+
+/* Section names. On medium screens they pop out when you hover a dot. */
+.nav-label {
+  position: absolute;
+  left: calc(100% - 0.25rem);
+  padding: 0.15rem 0.7rem;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+  background-color: var(--color-bg);
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-4px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+}
+
+.nav-steps a:focus-visible .nav-label {
+  opacity: 1;
+  transform: none;
+}
+
+@media (hover: hover) {
+  .nav-steps a:hover .nav-label {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.nav-steps a:hover .nav-label,
+.nav-steps a.is-active .nav-label {
+  color: var(--color-accent);
 }
 
 /* -------- HERO / INTRO SECTION -------- */
@@ -228,7 +345,7 @@ a:focus-visible {
 .hero {
   display: grid;
   gap: 2rem;
-  padding-block: 4.5rem 6rem;
+  padding-block: 7rem 6rem;
 }
 
 /* -------- HERO PHOTO -------- */
@@ -614,6 +731,10 @@ a:focus-visible {
   .hero-buttons {
     animation: none;
   }
+  .nav-dot,
+  .nav-label {
+    transition: none;
+  }
 }
 
 /* -------- WIDE SCREENS -------- */
@@ -647,13 +768,35 @@ a:focus-visible {
   }
 }
 
+/* -------- WIDE SCREENS: SIDE NAV WITH NAMES -------- */
+/* Big enough for the section names to sit next to the dots all the time */
+@media (min-width: 1280px) {
+  :root {
+    --rail-space: 9rem;
+    --rail-x:     2.5rem;
+  }
+  .nav-logo {
+    display: block;
+  }
+  /* The names sit beside the dots instead of popping out */
+  .nav-label {
+    position: static;
+    margin-left: 0.85rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
 /* -------- TABLETS & PHONES -------- */
 @media (max-width: 760px) {
   :root {
     --section-space: 3.25rem;
   }
   .hero {
-    padding-block: 2.5rem 4rem;
+    padding-block: 3.5rem 4rem;
   }
   .hero-role {
     margin-bottom: 2rem;
@@ -667,12 +810,18 @@ a:focus-visible {
 
 @media (max-width: 600px) {
   :root {
-    --gutter: 1.25rem;
+    --gutter:     1.25rem;
+    /* A slimmer rail of small dots that fits in the left margin */
+    --rail-space: 0.75rem;
+    --rail-x:     1rem;
+    --rail-step:  2.25rem;
+    --rail-dot:   8px;
   }
-  .navbar {
-    padding-block: 1.25rem;
+  /* Slightly smaller tiles so the longest phrase still fits beside the rail */
+  .hero-name {
+    font-size: clamp(1.9rem, 9.5vw, 6rem);
   }
-  .nav-links {
-    gap: 1.25rem;
+  .hero-role {
+    font-size: clamp(1rem, 5.6vw, 2.25rem);
   }
 }

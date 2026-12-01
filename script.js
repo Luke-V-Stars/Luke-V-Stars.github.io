@@ -4,9 +4,10 @@
   ============================================================
   1. SPLIT-FLAP BOARD: the flipping letter tiles at the top of the page
   2. SCROLL REVEAL:    sections fade in as you scroll down to them
+  3. SIDE NAV:         the line on the left fills in as you scroll
 
   The page still works if this file fails to load: the name and
-  role show as normal text and nothing is hidden.
+  role show as normal text, nothing is hidden, and the nav links work.
   ============================================================
 */
 
@@ -308,4 +309,94 @@ const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').match
   items.forEach(function (el) {
     observer.observe(el);
   });
+})();
+
+
+/*
+  ------------------------------------------------------------
+  3. SIDE NAV PROGRESS
+  ------------------------------------------------------------
+  The rail on the left has one dot per section. As you scroll:
+    - the butter line grows from dot to dot
+    - dots for sections you've passed fill in ("is-passed")
+    - the dot for the section you're in grows ("is-active")
+
+  The dots come from the links in <nav class="side-nav"> in index.html,
+  so adding a link there is all it takes to add a dot.
+  The look lives in styles.css ("SIDE NAVIGATION").
+  ------------------------------------------------------------
+*/
+(function () {
+  const nav = document.querySelector('.side-nav');
+  if (!nav) return;
+
+  const links = Array.from(nav.querySelectorAll('.nav-steps a'));
+  const sections = links.map(function (link) {
+    return document.querySelector(link.getAttribute('href'));
+  });
+  if (links.length < 2 || sections.indexOf(null) !== -1) return;
+
+  // A section counts as "reached" once its top passes this far down the screen
+  const ACTIVE_LINE = 0.3; // 0.3 = 30% of the way down
+
+  let stops = [];        // the scroll position where each section is reached
+  let waiting = false;
+
+  // Work out where each section starts. Runs again whenever the page resizes.
+  function measure() {
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const line = window.innerHeight * ACTIVE_LINE;
+    let previous = 0;
+
+    stops = sections.map(function (section, i) {
+      if (i === 0) return 0;
+      const top = section.getBoundingClientRect().top + window.scrollY - line;
+      // Sections near the very bottom are reached when you hit the bottom
+      previous = Math.max(previous, Math.min(top, maxScroll));
+      return previous;
+    });
+
+    update();
+  }
+
+  function update() {
+    waiting = false;
+    const y = window.scrollY;
+    const last = stops.length - 1;
+
+    // The section you're in: the last one whose start you've scrolled past
+    let active = 0;
+    stops.forEach(function (stop, i) {
+      if (y >= stop - 2) active = i;
+    });
+
+    // How far the line reaches: a whole dot per section passed,
+    // plus part of the way toward the next dot
+    let progress = active;
+    if (active < last) {
+      const span = stops[active + 1] - stops[active];
+      if (span > 0) progress += Math.min(1, (y - stops[active]) / span);
+    }
+    nav.style.setProperty('--progress', progress / last);
+
+    links.forEach(function (link, i) {
+      link.classList.toggle('is-passed', i < active);
+      link.classList.toggle('is-active', i === active);
+      if (i === active) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  // Update at most once per frame while scrolling
+  window.addEventListener('scroll', function () {
+    if (waiting) return;
+    waiting = true;
+    requestAnimationFrame(update);
+  }, { passive: true });
+
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+  if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
+
+  measure();
 })();

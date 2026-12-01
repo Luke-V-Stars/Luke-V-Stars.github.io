@@ -37,7 +37,7 @@
   <!-- This links your styles.css file to this page -->
   <link rel="stylesheet" href="styles.css" />
 
-  <!-- This makes sections appear as you scroll -->
+  <!-- This runs the split-flap board, the scroll animations, and the side nav progress -->
   <script src="script.js" defer></script>
 </head>
 
@@ -52,15 +52,23 @@
   </div>
 
   <!-- ===================== NAVIGATION ===================== -->
-  <nav class="navbar">
+  <!-- A rail down the left side of the screen. As you scroll, the line
+       fills in and each dot lights up when you reach its section.
+       To add a section: copy one <li> and point its href at the section's id. -->
+  <nav class="side-nav" aria-label="Page sections">
     <!-- REPLACE: your initials -->
     <a href="#top" class="nav-logo" aria-label="Luke Vang, back to top">LV</a>
 
-    <!-- These links jump to sections further down the page -->
-    <div class="nav-links">
-      <a href="#about">About</a>
-      <a href="#projects">Projects</a>
-      <a href="#contact">Contact</a>
+    <div class="nav-rail">
+      <!-- The line behind the dots, and the butter fill that grows as you scroll -->
+      <span class="nav-track" aria-hidden="true"><span class="nav-fill"></span></span>
+
+      <ol class="nav-steps">
+        <li><a href="#top"><span class="nav-dot"></span><span class="nav-label">Home</span></a></li>
+        <li><a href="#about"><span class="nav-dot"></span><span class="nav-label">About</span></a></li>
+        <li><a href="#projects"><span class="nav-dot"></span><span class="nav-label">Projects</span></a></li>
+        <li><a href="#contact"><span class="nav-dot"></span><span class="nav-label">Contact</span></a></li>
+      </ol>
     </div>
   </nav>
 
