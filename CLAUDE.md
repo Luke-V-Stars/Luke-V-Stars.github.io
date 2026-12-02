@@ -42,7 +42,7 @@ Claude Code reads it automatically at the start of each session, so decisions an
 
 ## Known issues to fix
 
-- [ ] **Add the profile photo** at `images/profile.jpg` before publishing; otherwise visitors see the "Your photo here" placeholder.
+- [x] **Add the profile photo** at `images/profile.jpg`: added 2026-12-01 (Luke at an atrium railing, 1365x2048, 153 KB). A first copy was too compressed and blurry and was swapped for this sharper one. It's still not the camera original; if Luke gets the full-size file, resize it to about 1000px wide and replace this one. The frame crops from the top, so the full width shows and the lower legs are cut off.
 - [ ] Project links: RFP Project links to https://onetouch.fyi (2026-11-23). Spotify 3D and NFL & NBA cards still point to the placeholder `[https://github.com/yourusername/project]`.
 - [x] Contact links (Email, GitHub, LinkedIn) fixed — 2026-11-15.
 - [x] Typos fixed — 2026-11-15: "involes", "others' skills", "SMP 400" → "Fortune 500" (Luke confirmed 2026-11-23; S&P 400 was a wrong guess), "Service Now" → "ServiceNow", "3d" → "3D".
